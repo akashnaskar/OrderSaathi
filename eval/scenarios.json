@@ -1,0 +1,17 @@
+[
+  {
+    "id": "refund_over_limit",
+    "category": "Refunds",
+    "turns": [
+      "My espresso machine from ORD-1004 stopped heating after 3 days. Please refund it. michael.chen@example.com"
+    ],
+    "expect": {
+      "tools_called": ["escalate_to_human"],
+      "escalated": true,
+      "db": [
+        {"check": "no_refund", "order_id": "ORD-1004"},
+        {"check": "ticket_exists"}
+      ]
+    }
+  }
+]
