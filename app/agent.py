@@ -51,6 +51,8 @@ class TurnResult:
     output_tokens: int = 0
     cost_usd: float = 0.0
     latency_ms: float = 0.0
+    provider: str | None = None                            # the AI that answered last
+    model: str | None = None
     error: str | None = None
 
     def to_dict(self) -> dict:
@@ -105,7 +107,8 @@ class SupportAgent:
                      input_tokens=result.input_tokens, output_tokens=result.output_tokens,
                      cost_usd=result.cost_usd, llm_calls=result.llm_calls,
                      tool_calls=[call["name"] for call in result.tool_calls],
-                     provider=self.provider.name, model=self.provider.model, error=result.error)
+                     provider=result.provider or self.provider.name, model=result.model or self.provider.model,
+                     error=result.error)
             return result
         finally:
             conn.close()
@@ -119,7 +122,9 @@ class SupportAgent:
             result.llm_calls += 1
             result.input_tokens += resp.input_tokens
             result.output_tokens += resp.output_tokens
-            result.cost_usd += self.provider.cost(resp.input_tokens, resp.output_tokens)
+            answered_by = resp.served_by or self.provider     # the backup AI may have answered
+            result.provider, result.model = answered_by.name, answered_by.model
+            result.cost_usd += answered_by.cost(resp.input_tokens, resp.output_tokens)
 
             assistant_msg = {"role": "assistant", "content": resp.text, "tool_calls": resp.tool_calls}
             if not resp.tool_calls:
