@@ -40,6 +40,7 @@ class Settings:
     anthropic_model: str = field(default_factory=lambda: os.getenv("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001").strip())
     openai_api_key: str = field(default_factory=lambda: os.getenv("OPENAI_API_KEY", "").strip())
     openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gpt-4.1-mini").strip())
+    openai_base_url: str = field(default_factory=lambda: os.getenv("OPENAI_BASE_URL", "").strip())  # blank = OpenAI; set for Gemini / Groq
     temperature: float | None = field(default_factory=lambda: _optional_float("LLM_TEMPERATURE", 0.2))
 
     # Prices in USD per 1M tokens (used for cost tracking). Verify against the provider's current pricing page.
@@ -68,6 +69,7 @@ class Settings:
     # --- Server ---
     host: str = field(default_factory=lambda: os.getenv("HOST", "127.0.0.1"))
     port: int = field(default_factory=lambda: _int("PORT", 8000))
+    dashboard_password: str = field(default_factory=lambda: os.getenv("DASHBOARD_PASSWORD", "").strip())  # blank = staff pages refuse everyone
 
     @property
     def eval_results_path(self) -> Path:

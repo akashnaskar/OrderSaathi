@@ -6,3 +6,4 @@ data/*.db
 outputs/eval_work/
 .venv/
 venv/
+.DS_Store
